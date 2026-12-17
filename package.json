@@ -1,18 +1,35 @@
 {
   "name": "@geed239/dsh-enhance-prompt",
-  "version": "0.2.0",
-  "description": "DSH 输入框提示词增强：把草稿改写成更清晰具体的指令",
+  "version": "0.3.0",
+  "description": "提示词增强：DSH 输入框一键改写，并通过 MCP/CLI 兼容 Codex、Antigravity 及其他 Agent",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
+    "./core": "./lib/core.js",
+    "./cli": "./lib/cli.js",
+    "./mcp": "./lib/mcp.js",
     "./package.json": "./package.json"
+  },
+  "bin": {
+    "enhance-prompt": "./bin/enhance-prompt.js",
+    "dsh-enhance-prompt": "./bin/enhance-prompt.js",
+    "enhance-prompt-mcp": "./bin/mcp.js"
+  },
+  "scripts": {
+    "test": "node test/core.test.js && node test/integration.test.js"
   },
   "files": [
     "lib/index.js",
     "lib/client.js",
-    "cordis.patch.yml"
+    "lib/core.js",
+    "lib/cli.js",
+    "lib/mcp.js",
+    "bin/enhance-prompt.js",
+    "bin/mcp.js",
+    "cordis.patch.yml",
+    "examples"
   ],
   "publishConfig": {
     "access": "public"
@@ -27,7 +44,11 @@
     "prompt",
     "prompt-engineering",
     "prompt-enhance",
-    "plugin"
+    "plugin",
+    "codex",
+    "antigravity",
+    "mcp",
+    "cli"
   ],
   "repository": {
     "type": "git",
@@ -38,11 +59,12 @@
     "url": "https://github.com/adcx222/dsh-enhance-prompt/issues"
   },
   "engines": {
-    "dsh": ">=0.2.0-rc.2 <0.3.0"
+    "dsh": ">=0.2.0-rc.2 <0.4.0",
+    "node": ">=18"
   },
   "dsh": {
     "engines": {
-      "dsh": ">=0.2.0-rc.2 <0.3.0"
+      "dsh": ">=0.2.0-rc.2 <0.4.0"
     },
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -80,7 +102,7 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": ">=4.0.1 <5",
-    "@deepseek-ai/dsh-llm": ">=0.2.0-rc.2 <0.3.0",
+    "@deepseek-ai/dsh-llm": ">=0.2.0-rc.2 <0.4.0",
     "@deepseek-ai/schemastery": "^3.18.1"
   }
 }

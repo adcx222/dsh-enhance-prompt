@@ -2,6 +2,27 @@
 
 本文件记录 `dsh-enhance-prompt` 的对外变更。版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## 0.3.0 — 2026-12-17
+
+### 新增
+
+- **跨 Agent 兼容层**：新增不依赖 DSH 运行时的 `lib/core.js`，DSH 宿主、MCP 与 CLI 共用提示词模板、输入校验、配置解析和统计逻辑。
+- **MCP stdio 服务**（`bin/mcp.js`）：提供 `enhance_prompt` 与 `enhance_prompt_stats` 工具，可直接接入 Codex、反重力 Antigravity、Claude Code、Cursor、Gemini CLI 等支持 stdio MCP 的 Agent。
+- **CLI**（`bin/enhance-prompt.js`）：支持文本参数、stdin 管道、`--json`、`--check`、`--stats` 与 `--target`，方便不支持 MCP 的 Agent 或终端脚本调用。
+- **目标 profile**：`generic` / `dsh` / `codex` / `antigravity` / `agent`；只有显式指定时追加对应 Agent 的指导，默认输出保持不变。
+- **独立模型接口配置**：支持 OpenAI 兼容接口（DeepSeek、OpenAI、Gemini OpenAI 兼容端点、OpenRouter、本地 Ollama 等）与 Anthropic Messages 接口；配置优先级为显式参数 > 环境变量 > `~/.dsh-enhance-prompt/config.json` > 默认值。
+- **配置示例**：`examples/codex.config.toml`、`examples/antigravity.mcp_config.json`、`examples/generic.mcp_config.json`、`examples/config.json`。
+- **测试**：新增 `node:test` 单元与集成测试，覆盖提示词默认值、目标 profile、OpenAI/Anthropic 解析、错误映射、CLI 与 MCP 全流程。
+
+### 修复
+
+- **DSH 版本范围**：`engines.dsh` / `dsh.engines.dsh` 从 `>=0.2.0-rc.2 <0.3.0` 放宽到 `>=0.2.0-rc.2 <0.4.0`，`@deepseek-ai/dsh-llm` peer 范围同步放宽，兼容当前 0.3.0-rc.3。
+
+### 保持不变
+
+- DSH 输入框 ✨ 按钮、`conversation.input.right` 槽位、`POST /enhance-prompt`、DSH Go 原生胶囊的默认行为与配置不变。
+- 默认 `generic` / `dsh` 系统提示词与 v0.2.0 完全一致。
+
 ## 0.2.0 — 2026-10-31
 
 ### 修复

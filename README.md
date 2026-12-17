@@ -2,13 +2,21 @@
 
 [![npm](https://img.shields.io/npm/v/@geed239%2Fdsh-enhance-prompt)](https://www.npmjs.com/package/@geed239/dsh-enhance-prompt)
 [![license](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
-[![dsh](https://img.shields.io/badge/dsh-0.2.0--rc.2%20–%200.3.0-2ea44f)](https://github.com/deepseek-ai)
+[![dsh](https://img.shields.io/badge/dsh-0.2.0--rc.2%20–%200.4.0-2ea44f)](https://github.com/deepseek-ai)
 
-给 [DSH（DeepSeek Harness）](https://github.com/deepseek-ai) 输入框加一个 ✨ 按钮：把随手写的草稿，一键改写成结构清晰、约束明确的提示词。
+给 [DSH（DeepSeek Harness）](https://github.com/deepseek-ai) 输入框加一个 ✨ 按钮：把随手写的草稿，一键改写成结构清晰、约束明确的提示词。同一套改写能力也通过 MCP 与 CLI 提供给 Codex、反重力 Antigravity 及其他 Agent。
 
 > DSH Desktop / dsh web 的插件，`dsh.bundle` 形态，可直接用 `dsh plugin add` 或插件市场安装。
 >
-> 兼容 DSH `>=0.2.0-rc.2 <0.3.0`。
+> 兼容 DSH `>=0.2.0-rc.2 <0.4.0`（已在 0.3.0-rc.3 实测加载）。
+
+## 三种用法
+
+| 用法 | 入口 | 是否改变默认行为 |
+|---|---|---|
+| DSH 输入框一键增强 | 网页版 ✨ 按钮 / DSH Go 原生胶囊 | 否，保持 v0.2.0 的默认提示词与模型选择 |
+| Codex / Antigravity / 其他 MCP Agent | `bin/mcp.js` 提供的 `enhance_prompt` 工具 | 否，按需配置 MCP 服务器 |
+| 终端 / 不支持 MCP 的 Agent | `bin/enhance-prompt.js` 命令行 | 否，按需调用 |
 
 ---
 
@@ -50,6 +58,7 @@
 - **消耗可见**：右键按钮看累计输入/输出 token、调用次数、失败次数
 - **模型可配**：默认跟随当前会话的模型选择，也可以在配置里写死
 - **DSH Go 原生界面也有入口**：带 `dshGo` 清单，在装了 dsh-go 桥接的主机上，App 原生聊天界面输入框上方的胶囊行会多一个「增强提示词」；点一下读当前草稿 → 增强 → 插回输入框（不发送）。网页版与原生界面两套入口互不影响
+- **跨 Agent 复用**：同一个包额外导出 MCP stdio 服务与 CLI，Codex、反重力 Antigravity、Claude Code、Cursor、Gemini CLI 等可以直接调用 `enhance_prompt`，不需要把 DSH 的 UI 移植过去
 
 ## 安装
 
@@ -81,6 +90,146 @@ dsh plugin --profile web add github:adcx222/dsh-enhance-prompt
 5. 重启 DSH
 
 卸载反向操作：从 `dsh.profile.bundles` 和 `dependencies` 里移除，跑一次 `pnpm install`，重启，删目录。
+
+## 跨 Agent 使用（Codex / 反重力 Antigravity / 其他）
+
+DSH 之外的 Agent 不会加载 DSH 插件界面。本插件把同一套改写能力暴露为两种通用入口：
+
+| 入口 | 适用 | 说明 |
+|---|---|---|
+| MCP stdio 服务 `bin/mcp.js` | Codex、Antigravity、Claude Code、Cursor、Gemini CLI 等支持 MCP 的 Agent | 提供 `enhance_prompt` 与 `enhance_prompt_stats` 工具，由 Agent 自己调用 |
+| CLI `bin/enhance-prompt.js` | 任意能执行命令的 Agent / 终端 | 默认只输出改写后的文本，可加 `--json` |
+
+DSH 输入框的 ✨ 按钮、`POST /enhance-prompt` 与 DSH Go 胶囊保持原有行为，不受影响。MCP/CLI 不读取 DSH 当前会话的模型选择，需要单独配置一个模型接口（见下）。
+
+### 1. 准备模型接口
+
+推荐用环境变量（不要把 key 写进仓库）：
+
+| 变量 | 说明 |
+|---|---|
+| `ENHANCE_PROMPT_API_KEY` | 模型 API key；也可用 `ENHANCE_PROMPT_API_KEY_ENV` 指定读取哪个环境变量 |
+| `ENHANCE_PROMPT_BASE_URL` | 接口地址；OpenAI 兼容默认追加 `/chat/completions`，Anthropic 默认追加 `/v1/messages` |
+| `ENHANCE_PROMPT_MODEL` | 模型名 |
+| `ENHANCE_PROMPT_BACKEND` | `openai`（默认，OpenAI 兼容）或 `anthropic` |
+| `ENHANCE_PROMPT_TARGET` | 默认目标 profile：`generic` / `dsh` / `codex` / `antigravity` / `agent` |
+
+也支持常见的 `DEEPSEEK_API_KEY`、`OPENAI_API_KEY`、`GEMINI_API_KEY`、`OPENROUTER_API_KEY` 自动识别。例如 DeepSeek：
+
+```sh
+export ENHANCE_PROMPT_API_KEY="sk-..."
+export ENHANCE_PROMPT_BASE_URL="https://api.deepseek.com/v1"
+export ENHANCE_PROMPT_MODEL="deepseek-chat"
+```
+
+或者复制 `examples/config.json` 到 `~/.dsh-enhance-prompt/config.json`（Windows 通常是 `%USERPROFILE%\.dsh-enhance-prompt\config.json`），用 `apiKeyEnv` 引用环境变量。配置优先级：显式参数 > 环境变量 > 配置文件 > 默认值。
+
+本地 OpenAI 兼容服务（如 Ollama）可以不带 key：`ENHANCE_PROMPT_BASE_URL=http://127.0.0.1:11434/v1 ENHANCE_PROMPT_MODEL=qwen2.5-coder`。
+
+### 2. Codex
+
+把 `examples/codex.config.toml` 的 `[mcp_servers.enhance_prompt]` 合并进 `~/.codex/config.toml`（本机 `CODEX_HOME` 可能是 `D:\codex`，以实际为准），并把 `args` 路径换成实际安装目录：
+
+```toml
+[mcp_servers.enhance_prompt]
+command = "node"
+args = ["D:/path/to/dsh-enhance-prompt/bin/mcp.js"]
+env_vars = ["ENHANCE_PROMPT_API_KEY"]
+startup_timeout_sec = 20
+tool_timeout_sec = 90
+
+[mcp_servers.enhance_prompt.env]
+ENHANCE_PROMPT_BASE_URL = "https://api.deepseek.com/v1"
+ENHANCE_PROMPT_MODEL = "deepseek-chat"
+ENHANCE_PROMPT_TARGET = "codex"
+```
+
+`env_vars` 会把当前 shell 里的 `ENHANCE_PROMPT_API_KEY` 透传给 MCP 进程；也可以改用共享配置文件里的 `apiKeyEnv`。验证：
+
+```sh
+codex mcp list
+```
+
+在 Codex 里直接说“把这段提示词增强一下”，或让它调用 `enhance_prompt` 工具（`target` 传 `codex`）。
+
+### 3. 反重力 Antigravity
+
+Antigravity App / IDE / CLI 使用 `mcp_config.json`。全局路径 `~/.gemini/config/mcp_config.json`，工作区路径 `.agents/mcp_config.json`。把 `examples/antigravity.mcp_config.json` 的 `mcpServers.enhance-prompt` 合并进去：
+
+```json
+{
+  "mcpServers": {
+    "enhance-prompt": {
+      "command": "node",
+      "args": ["D:/path/to/dsh-enhance-prompt/bin/mcp.js"],
+      "env": {
+        "ENHANCE_PROMPT_API_KEY": "<your-api-key>",
+        "ENHANCE_PROMPT_BASE_URL": "https://api.deepseek.com/v1",
+        "ENHANCE_PROMPT_MODEL": "deepseek-chat",
+        "ENHANCE_PROMPT_TARGET": "antigravity"
+      }
+    }
+  }
+}
+```
+
+CLI 下可用 `agy mcp list` 确认已加载；也可以把 `ENHANCE_PROMPT_API_KEY` 换成 `ENHANCE_PROMPT_API_KEY_ENV: "DEEPSEEK_API_KEY"`，从父进程环境读取 key，避免在 JSON 里写明文。
+
+### 4. 其他 Agent
+
+任何支持 stdio MCP 的客户端都可以用同一结构（字段名以客户端为准）：
+
+```json
+{
+  "mcpServers": {
+    "enhance-prompt": {
+      "command": "node",
+      "args": ["D:/path/to/dsh-enhance-prompt/bin/mcp.js"],
+      "env": {
+        "ENHANCE_PROMPT_API_KEY": "<your-api-key>",
+        "ENHANCE_PROMPT_BASE_URL": "https://api.deepseek.com/v1",
+        "ENHANCE_PROMPT_MODEL": "deepseek-chat",
+        "ENHANCE_PROMPT_TARGET": "agent"
+      }
+    }
+  }
+}
+```
+
+MCP 工具：
+
+- `enhance_prompt`：输入 `{ "text": "...", "target": "codex" }`，返回改写后的提示词；只改写，不执行。
+- `enhance_prompt_stats`：返回累计调用/token 统计。
+
+不支持 MCP 的 Agent 可直接调用 CLI：
+
+```sh
+node bin/enhance-prompt.js --target codex "把这个脚本改成支持子目录"
+node bin/enhance-prompt.js --json --target antigravity "给项目补测试"
+echo "草稿" | node bin/enhance-prompt.js --stdin
+node bin/enhance-prompt.js --check
+```
+
+`--check` 只检查配置，不会调用模型，也不会打印 API key。
+
+### 5. 目标 profile
+
+| target | 效果 |
+|---|---|
+| `generic`（默认） | 保持原提示词，不追加 Agent 指导 |
+| `dsh` | 同 `generic`，DSH 入口默认使用 |
+| `codex` | 追加 Codex 取向：仓库/文件/命令上下文、验收标准与验证步骤 |
+| `antigravity` | 追加 Antigravity 取向：工作区/文件/产物上下文、约束与验证步骤 |
+| `agent` | 通用编码 Agent 取向；`claude`、`cursor`、`gemini`、`copilot` 等别名会归到这里 |
+
+目标 profile 只追加指导，不改变“只改写、不回答、不编造”的核心约束。
+
+### 6. 跨 Agent 限制
+
+- MCP/CLI 需要独立的模型接口配置；DSH 的模型选择不会自动同步过去。
+- MCP/CLI 的统计写在 `~/.dsh-enhance-prompt/stats.json`（可用 `ENHANCE_PROMPT_STATS_FILE` 改）；DSH 输入框仍写插件目录下的 `stats.json`，两边分开计。
+- MCP/CLI 只改写提示词，不会把结果写回任何 Agent 的输入框；由调用方 Agent 或用户决定怎么用。
+- 非本地接口必须配置 API key；本地 OpenAI 兼容服务（localhost/127.0.0.1）可免 key。
 
 ## 配置
 
@@ -134,6 +283,8 @@ inputActions.setDraft 写回（Lexical）
 
 宿主端注册的是 `webServer` 上的精确路由 `POST /enhance-prompt`，同时 `GET` 返回累计统计。路由通过 `ctx.effect` 跟随插件生命周期注册/释放，live reload 时会等旧路由释放后再重试注册，避免 `duplicate exact route` 把接口卡死。
 
+DSH 宿主端、MCP 与 CLI 共用 `lib/core.js` 里的提示词模板、输入校验、目标 profile、配置解析与统计逻辑；DSH 仍然走 `ctx.llm.stream()` 和当前会话模型，MCP/CLI 则走各自配置的 OpenAI 兼容或 Anthropic 接口。两条路径互不影响。
+
 ## 提示词设计
 
 改写用的系统提示词刻意做窄：
@@ -148,6 +299,8 @@ inputActions.setDraft 写回（Lexical）
 
 窄是有原因的：一旦允许它「顺手回答」，它就会开始编造你没提过的技术栈和事实，改写结果反而比原稿更偏。字数区间是为了让输出足够具体、又不至于膨胀成一篇需求文档。
 
+默认 `generic` / `dsh` 使用上面的原文；只有显式指定 `codex`、`antigravity` 或 `agent` 时，才会追加对应 Agent 的指导段落，核心约束不变。
+
 ## 已知限制
 
 - **槽位优先，DOM 兜底**：正常情况按钮由宿主槽位渲染（`conversation.input.right`），位置随宿主布局走；只有老宿主没有 `slots` 服务时才退回 DOM 插入（依赖 composer 结构定位：编辑器 + 发送按钮 + file input），那时上游改版可能让选择器失配，按钮不出现（不会报错）。
@@ -158,19 +311,30 @@ inputActions.setDraft 写回（Lexical）
   - 关掉这个胶囊：插件配置里 `nativeCapsule: false`（只影响原生界面，网页版不受影响）。
 - **写回优先走官方 InputActions**：`inputActions.setDraft` 是 Lexical 的整段替换入口；拿不到该服务时才退回 `execCommand('selectAll')`，不再直接写 `textContent`，避免编辑器状态与 DOM 脱节导致输入框/文件引用异常。
 - **增强期间不覆盖新输入**：请求进行中如果你继续打字或加文件，结果只复制到剪贴板，不覆盖当前草稿。
-- **统计是本地文件**：`stats.json` 写在插件目录下，不参与云端计量，口径只覆盖本插件的增强调用。
+- **统计是本地文件**：DSH 入口的 `stats.json` 写在插件目录下；MCP/CLI 默认写 `~/.dsh-enhance-prompt/stats.json`，可用 `ENHANCE_PROMPT_STATS_FILE` 修改。两边分开计，都不参与云端计量。
 - **一次一段**：只处理输入框当前草稿，不处理选中片段。
 - **数据流向**：点击按钮时，当前草稿内容会随这一次改写请求发送到你选择（或配置）的模型，和你在同一个会话里正常提问时的数据边界一致；插件本身不上传、不落盘草稿，只把 token 用量写进本地 `stats.json`。
 
 ## 开发
 
-仓库没有构建步骤，`lib/` 下的文件就是产物：
+仓库没有构建步骤，`lib/` 与 `bin/` 下的文件就是产物：
 
 - `lib/index.js` — 宿主端（ESM，依赖 `@deepseek-ai/dsh-llm` 的 `BlockAssembler` / `createUserMessage`）
 - `lib/client.js` — 浏览器端（`window.__ModuleLoader__.load` 模块包装）
+- `lib/core.js` — 跨 Agent 共享核心（提示词、目标 profile、配置、OpenAI/Anthropic 请求、统计）
+- `lib/cli.js` / `bin/enhance-prompt.js` — CLI 入口
+- `lib/mcp.js` / `bin/mcp.js` — MCP stdio 服务，暴露 `enhance_prompt` / `enhance_prompt_stats`
+- `examples/` — Codex、Antigravity、通用 MCP 与共享配置示例
+- `test/` — `node:test` 单元与集成测试（CLI 与 MCP 用本地 mock 接口）
 - `cordis.patch.yml` — bundle patch，注册插件条目
 
 改完重启 DSH 或等 HMR 重新组合即可。
+
+运行测试（无需安装依赖）：
+
+```sh
+npm test
+```
 
 ### 依赖边界（重要）
 

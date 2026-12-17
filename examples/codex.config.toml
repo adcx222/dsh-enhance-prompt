@@ -1,0 +1,16 @@
+# Codex CLI MCP 配置示例
+# 合并到 ~/.codex/config.toml（Windows 下通常是 %CODEX_HOME%\config.toml）。
+# 把 args 里的路径替换为本机实际安装路径。
+
+[mcp_servers.enhance_prompt]
+command = "node"
+args = ["D:/path/to/dsh-enhance-prompt/bin/mcp.js"]
+# 从当前环境透传 API key；不要把真实 key 写进仓库。
+env_vars = ["ENHANCE_PROMPT_API_KEY"]
+startup_timeout_sec = 20
+tool_timeout_sec = 90
+
+[mcp_servers.enhance_prompt.env]
+ENHANCE_PROMPT_BASE_URL = "https://api.deepseek.com/v1"
+ENHANCE_PROMPT_MODEL = "deepseek-chat"
+ENHANCE_PROMPT_TARGET = "codex"

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "enhance-prompt": {
+      "command": "node",
+      "args": ["D:/path/to/dsh-enhance-prompt/bin/mcp.js"],
+      "env": {
+        "ENHANCE_PROMPT_API_KEY": "<your-api-key>",
+        "ENHANCE_PROMPT_BASE_URL": "https://api.deepseek.com/v1",
+        "ENHANCE_PROMPT_MODEL": "deepseek-chat",
+        "ENHANCE_PROMPT_TARGET": "antigravity"
+      }
+    }
+  }
+}

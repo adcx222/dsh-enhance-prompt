@@ -1,0 +1,10 @@
+{
+  "backend": "openai",
+  "baseUrl": "https://api.deepseek.com/v1",
+  "apiKeyEnv": "DEEPSEEK_API_KEY",
+  "model": "deepseek-chat",
+  "target": "generic",
+  "maxTokens": 8192,
+  "timeoutMs": 60000,
+  "maxInputChars": 5000
+}
