@@ -128,7 +128,7 @@ export ENHANCE_PROMPT_MODEL="deepseek-chat"
 
 ### 2. Codex
 
-把 `examples/codex.config.toml` 的 `[mcp_servers.enhance_prompt]` 合并进 `~/.codex/config.toml`（本机 `CODEX_HOME` 可能是 `D:\codex`，以实际为准），并把 `args` 路径换成实际安装目录：
+把 `examples/codex.config.toml` 的 `[mcp_servers.enhance_prompt]` 合并进 Codex 的 `config.toml`（通常为 `~/.codex/config.toml`，Windows 下以实际 `CODEX_HOME` 为准），并把 `args` 路径换成实际安装目录：
 
 ```toml
 [mcp_servers.enhance_prompt]
