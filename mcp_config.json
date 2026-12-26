@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "enhance-prompt": {
+      "command": "node",
+      "args": [
+        "${PLUGIN_ROOT}/mcp-app/dist/server.mjs"
+      ],
+      "env": {
+        "ENHANCE_PROMPT_TARGET": "antigravity"
+      }
+    }
+  }
+}

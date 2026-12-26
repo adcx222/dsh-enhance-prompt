@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="epGrad" x1="18" y1="18" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4F8CFF"/>
+      <stop offset="55%" stop-color="#7B61FF"/>
+      <stop offset="100%" stop-color="#D946EF"/>
+    </linearGradient>
+    <linearGradient id="sparkGrad" x1="40" y1="24" x2="96" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E6EEFF"/>
+    </linearGradient>
+  </defs>
+  <!-- ~10% empty margin: content sits inside [12..116] -->
+  <rect x="14" y="14" width="100" height="100" rx="26" fill="url(#epGrad)"/>
+  <!-- Main 4-point sparkle -->
+  <path d="M56 29 L63.5 50.5 L85 58 L63.5 65.5 L56 87 L48.5 65.5 L27 58 L48.5 50.5 Z" fill="url(#sparkGrad)"/>
+  <!-- Secondary top-right sparkle -->
+  <path d="M88 30 L91.2 38.8 L100 42 L91.2 45.2 L88 54 L84.8 45.2 L76 42 L84.8 38.8 Z" fill="#FFFFFF" opacity="0.95"/>
+  <!-- Small bottom-right sparkle -->
+  <path d="M82 74 L84.4 80.6 L91 83 L84.4 85.4 L82 92 L79.6 85.4 L73 83 L79.6 80.6 Z" fill="#FFFFFF" opacity="0.88"/>
+</svg>

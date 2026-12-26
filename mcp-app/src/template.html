@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>提示词增强</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ep-accent: #5b6cf9;
+      --ep-accent-2: #8b5cf6;
+      --ep-accent-hover: #4c5ce8;
+      --ep-accent-soft: rgba(91, 108, 249, 0.12);
+      --ep-radius: 12px;
+      --ep-radius-sm: 8px;
+      --ep-bg: var(--color-background-primary, #ffffff);
+      --ep-surface: var(--color-background-secondary, rgba(127, 127, 127, 0.05));
+      --ep-surface-2: var(--color-background-tertiary, rgba(127, 127, 127, 0.09));
+      --ep-text: var(--color-text-primary, #1f2328);
+      --ep-text-2: var(--color-text-secondary, #59636e);
+      --ep-text-3: var(--color-text-tertiary, #8c959f);
+      --ep-border: var(--color-border-primary, rgba(127, 127, 127, 0.22));
+      --ep-border-2: var(--color-border-secondary, rgba(127, 127, 127, 0.14));
+      --ep-ok-bg: rgba(24, 128, 56, 0.13);
+      --ep-ok-fg: #188038;
+      --ep-warn-bg: rgba(217, 119, 6, 0.14);
+      --ep-warn-fg: #b45309;
+      --ep-err-bg: var(--color-background-danger, rgba(217, 48, 37, 0.1));
+      --ep-err-fg: var(--color-text-danger, #c5221f);
+      --ep-err-border: var(--color-border-danger, rgba(217, 48, 37, 0.32));
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ep-ok-fg: #7ee787;
+        --ep-warn-fg: #f2cc60;
+        --ep-accent-soft: rgba(123, 140, 255, 0.18);
+      }
+    }
+
+    [data-theme="dark"] {
+      --ep-ok-fg: #7ee787;
+      --ep-warn-fg: #f2cc60;
+      --ep-accent-soft: rgba(123, 140, 255, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--ep-bg);
+      color: var(--ep-text);
+      font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif);
+      font-size: 13px;
+      line-height: 1.45;
+      min-height: 100%;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--ep-border-2);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #4f8cff 0%, #7b61ff 55%, #d946ef 100%);
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(91, 108, 249, 0.28);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      font-size: 11px;
+      color: var(--ep-text-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 550;
+      padding: 2px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: none;
+      transition: opacity 0.15s ease;
+    }
+    .status-pill:hover { opacity: 0.85; }
+    .status-pill.ok { background: var(--ep-ok-bg); color: var(--ep-ok-fg); }
+    .status-pill.warn { background: var(--ep-warn-bg); color: var(--ep-warn-fg); }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ep-text-2);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover {
+      background: var(--ep-surface-2);
+      color: var(--ep-text);
+    }
+    .tab-btn.active {
+      background: var(--ep-accent-soft);
+      color: var(--ep-accent);
+      border-color: rgba(91, 108, 249, 0.25);
+    }
+    .tab-count {
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--ep-surface-2);
+      color: var(--ep-text-2);
+    }
+    .tab-btn.active .tab-count {
+      background: rgba(91, 108, 249, 0.2);
+      color: var(--ep-accent);
+    }
+
+    /* Callout Banner */
+    .banner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--ep-radius-sm);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .banner.warn {
+      background: var(--ep-warn-bg);
+      border: 1px solid rgba(217, 119, 6, 0.28);
+      color: var(--ep-warn-fg);
+    }
+    .banner.error {
+      background: var(--ep-err-bg);
+      border: 1px solid var(--ep-err-border);
+      color: var(--ep-err-fg);
+    }
+    .banner-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+      align-items: center;
+    }
+
+    /* Panels */
+    .view { display: none; flex-direction: column; gap: 12px; }
+    .view.active { display: flex; }
+
+    /* Editor Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    @media (min-width: 780px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: stretch;
+      }
+    }
+
+    .card {
+      background: var(--ep-surface);
+      border: 1px solid var(--ep-border);
+      border-radius: var(--ep-radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ep-text);
+    }
+
+    .meta-inline {
+      font-size: 11px;
+      color: var(--ep-text-2);
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 550;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--ep-surface-2);
+      color: var(--ep-text-2);
+      border: 1px solid var(--ep-border-2);
+    }
+    .badge.delta-pos {
+      background: var(--ep-accent-soft);
+      color: var(--ep-accent);
+      border-color: rgba(91, 108, 249, 0.25);
+    }
+
+    /* Target Pills */
+    .target-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .target-label {
+      font-size: 11px;
+      color: var(--ep-text-2);
+      margin-right: 2px;
+    }
+    .chip {
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--ep-border);
+      background: var(--ep-bg);
+      color: var(--ep-text-2);
+      font: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .chip:hover {
+      border-color: var(--ep-accent);
+      color: var(--ep-text);
+    }
+    .chip.active {
+      background: var(--ep-accent-soft);
+      border-color: var(--ep-accent);
+      color: var(--ep-accent);
+      font-weight: 600;
+    }
+
+    .preset-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .preset-chip {
+      font: inherit;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px dashed var(--ep-border);
+      background: transparent;
+      color: var(--ep-text-2);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .preset-chip:hover {
+      border-style: solid;
+      border-color: var(--ep-accent);
+      color: var(--ep-accent);
+      background: var(--ep-accent-soft);
+    }
+
+    /* Textareas */
+    textarea, input[type="text"], input[type="password"], input[type="number"], select {
+      font: inherit;
+      color: var(--ep-text);
+      background: var(--ep-bg);
+      border: 1px solid var(--ep-border);
+      border-radius: var(--ep-radius-sm);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    textarea:focus, input:focus, select:focus {
+      border-color: var(--ep-accent);
+      box-shadow: 0 0 0 2px rgba(91, 108, 249, 0.18);
+    }
+
+    .editor {
+      width: 100%;
+      min-height: 170px;
+      flex: 1;
+      resize: vertical;
+      padding: 10px 11px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    @media (min-width: 780px) {
+      .editor {
+        min-height: 220px;
+      }
+    }
+    .editor::placeholder {
+      color: var(--ep-text-3);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-row.spread {
+      justify-content: space-between;
+    }
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--ep-radius-sm);
+      border: 1px solid var(--ep-border);
+      background: var(--ep-bg);
+      color: var(--ep-text);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--ep-surface-2);
+      border-color: var(--ep-text-3);
+    }
+    .btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
+    }
+    .btn.sm {
+      height: 26px;
+      padding: 0 9px;
+      font-size: 11px;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #4f8cff 0%, #6d5dfc 55%, #9333ea 100%);
+      border-color: transparent;
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(91, 108, 249, 0.28);
+    }
+    .btn.primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+    .btn.ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--ep-text-2);
+    }
+    .btn.ghost:hover:not(:disabled) {
+      background: var(--ep-surface-2);
+      color: var(--ep-text);
+    }
+    .btn.danger {
+      color: var(--ep-err-fg);
+      border-color: var(--ep-err-border);
+      background: transparent;
+    }
+    .btn.danger:hover:not(:disabled) {
+      background: var(--ep-err-bg);
+    }
+    .btn.success {
+      background: var(--ep-ok-bg);
+      border-color: rgba(24, 128, 56, 0.35);
+      color: var(--ep-ok-fg);
+    }
+
+    .kbd {
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.22);
+      opacity: 0.9;
+    }
+
+    /* Spinner */
+    .spinner {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #fff;
+      animation: ep-spin 0.7s linear infinite;
+    }
+    @keyframes ep-spin { to { transform: rotate(360deg); } }
+
+    /* Compare view */
+    .compare-box {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 10px;
+      border-radius: var(--ep-radius-sm);
+      background: var(--ep-bg);
+      border: 1px solid var(--ep-border-2);
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    @media (min-width: 780px) {
+      .compare-box { grid-template-columns: 1fr 1fr; }
+    }
+    .compare-col-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ep-text-2);
+      margin-bottom: 4px;
+    }
+
+    /* History */
+    .history-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .search-input {
+      flex: 1;
+      min-width: 160px;
+      height: 30px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-item {
+      border: 1px solid var(--ep-border);
+      background: var(--ep-surface);
+      border-radius: var(--ep-radius-sm);
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .history-item:hover {
+      border-color: var(--ep-accent);
+      background: var(--ep-accent-soft);
+    }
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--ep-text-2);
+    }
+    .history-input {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ep-text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .history-output {
+      font-size: 12px;
+      color: var(--ep-text-2);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .stat-card {
+      background: var(--ep-surface);
+      border: 1px solid var(--ep-border);
+      border-radius: var(--ep-radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--ep-text-2);
+    }
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .stat-note {
+      font-size: 11px;
+      color: var(--ep-text-2);
+      padding: 8px 10px;
+      border-radius: var(--ep-radius-sm);
+      background: var(--ep-surface);
+      border: 1px solid var(--ep-border-2);
+    }
+
+    /* Settings */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .form-grid.cols-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ep-text-2);
+    }
+    .field input, .field select {
+      height: 32px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+    .field-hint {
+      font-size: 11px;
+      color: var(--ep-text-3);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--ep-text-2);
+      font-size: 12px;
+      background: var(--ep-surface);
+      border: 1px dashed var(--ep-border);
+      border-radius: var(--ep-radius);
+    }
+
+    .hint-bar {
+      font-size: 11px;
+      color: var(--ep-text-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(12px);
+      background: rgba(24, 24, 27, 0.94);
+      color: #fff;
+      font-size: 12px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 9999;
+      max-width: min(460px, 90vw);
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M6.1 1.6l1.05 2.75L9.9 5.4 7.15 6.45 6.1 9.2 5.05 6.45 2.3 5.4l2.75-1.05L6.1 1.6z"/>
+            <path d="M11.6 8.3l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8.8-2.1z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1 class="title">提示词增强</h1>
+            <button id="statusPill" class="status-pill warn" type="button" title="点击打开模型配置">
+              <span class="status-dot"></span>
+              <span id="statusText">检测中…</span>
+            </button>
+          </div>
+          <div class="subtitle" id="headerSub">DSH Enhance Prompt · 只改写，不执行原任务</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="视图切换">
+        <button class="tab-btn active" data-tab="editor" type="button">改写</button>
+        <button class="tab-btn" data-tab="history" type="button">
+          历史 <span class="tab-count" id="historyCount">0</span>
+        </button>
+        <button class="tab-btn" data-tab="stats" type="button">统计</button>
+        <button class="tab-btn" data-tab="settings" type="button">配置</button>
+      </nav>
+    </header>
+
+    <!-- Status / Error Banner -->
+    <div id="warnBanner" class="banner warn" style="display: none;">
+      <span id="warnText"></span>
+      <div class="banner-actions">
+        <button id="goSettingsBtn" class="btn sm" type="button">去配置</button>
+      </div>
+    </div>
+
+    <div id="errorBanner" class="banner error" style="display: none;">
+      <span id="errorText"></span>
+      <div class="banner-actions">
+        <button id="dismissErrorBtn" class="btn sm" type="button">关闭</button>
+      </div>
+    </div>
+
+    <!-- VIEW: Editor -->
+    <section id="view-editor" class="view active">
+      <div class="target-row">
+        <span class="target-label">目标风格：</span>
+        <button class="chip active" data-target="antigravity" type="button">Antigravity</button>
+        <button class="chip" data-target="generic" type="button">通用</button>
+        <button class="chip" data-target="dsh" type="button">DSH</button>
+        <button class="chip" data-target="codex" type="button">Codex</button>
+        <button class="chip" data-target="agent" type="button">Agent</button>
+      </div>
+
+      <div class="workspace">
+        <!-- Input Card -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-label">原始草稿</span>
+            <span class="meta-inline">
+              <span id="inputCount">0 / 5000 字</span>
+              <button id="clearInputBtn" class="btn ghost sm" type="button">清空</button>
+            </span>
+          </div>
+
+          <textarea
+            id="draftInput"
+            class="editor"
+            placeholder="把你的随手念头写在这里，例如：&#10;帮我写个脚本批量重命名文件&#10;&#10;按 Ctrl+Enter 一键增强"
+          ></textarea>
+
+          <div class="preset-row" id="exampleRow">
+            <span class="target-label">示例：</span>
+            <button class="preset-chip" data-sample="帮我写个脚本批量重命名文件" type="button">批量重命名</button>
+            <button class="preset-chip" data-sample="这个接口报 500 了帮我查一下怎么修" type="button">排查报错</button>
+            <button class="preset-chip" data-sample="帮我重构这段代码让它更好维护" type="button">代码重构</button>
+            <button class="preset-chip" data-sample="帮我设计一个个人记账工具的功能方案" type="button">需求拆解</button>
+          </div>
+
+          <div class="btn-row spread">
+            <div class="btn-group">
+              <button id="enhanceBtn" class="btn primary" type="button">
+                <span id="enhanceIcon">✨</span>
+                <span id="enhanceLabel">一键增强</span>
+                <span class="kbd">Ctrl+Enter</span>
+              </button>
+              <button id="copyWrapBtn" class="btn" type="button" title="免 API Key：复制完整润色指令到剪贴板，粘贴给任何对话框润色">
+                复制润色指令
+              </button>
+            </div>
+            <div class="btn-group">
+              <button id="sendToChatForPolishBtn" class="btn" type="button" style="display: none;" title="发给当前 Antigravity 对话，用内置模型免费润色">
+                发给对话润色
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Output Card -->
+        <div class="card">
+          <div class="card-head">
+            <span class="card-label">增强结果</span>
+            <span class="meta-inline" id="outputMeta">
+              <span id="outputCount">0 字</span>
+              <span id="outputDelta" class="badge delta-pos" style="display: none;"></span>
+              <span id="outputTokens" class="badge" style="display: none;"></span>
+              <span id="outputTime" class="badge" style="display: none;"></span>
+            </span>
+          </div>
+
+          <textarea
+            id="outputText"
+            class="editor"
+            placeholder="增强后的提示词会显示在这里，你可以直接微调、复制或回填继续改写。"
+          ></textarea>
+
+          <div id="compareBox" class="compare-box" style="display: none;">
+            <div>
+              <div class="compare-col-title">原始草稿</div>
+              <div id="compareOrig"></div>
+            </div>
+            <div>
+              <div class="compare-col-title">增强结果</div>
+              <div id="compareEnh"></div>
+            </div>
+          </div>
+
+          <div class="btn-row spread">
+            <div class="btn-group">
+              <button id="copyOutBtn" class="btn" type="button" disabled>复制结果</button>
+              <button id="reuseBtn" class="btn" type="button" disabled title="把结果回填到左侧草稿框继续迭代">回填继续改</button>
+              <button id="undoBtn" class="btn ghost sm" type="button" style="display: none;">撤销</button>
+              <button id="compareBtn" class="btn ghost sm" type="button" disabled>对比原稿</button>
+            </div>
+            <div class="btn-group">
+              <button id="attachCtxBtn" class="btn" type="button" style="display: none;" disabled title="附加为当前对话下一条消息的上下文胶囊">
+                附加到输入框
+              </button>
+              <button id="sendOutBtn" class="btn primary" type="button" style="display: none;" disabled title="直接把增强后的提示词发送到当前对话">
+                发送到对话
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hint-bar">
+        <span>提示：增强过程为单轮改写，不会执行原任务或污染对话历史。</span>
+        <span id="surfaceHint"></span>
+      </div>
+    </section>
+
+    <!-- VIEW: History -->
+    <section id="view-history" class="view">
+      <div class="history-toolbar">
+        <input id="historySearch" class="search-input" type="text" placeholder="搜索历史草稿或增强结果…" />
+        <button id="clearHistoryBtn" class="btn danger sm" type="button">清空历史</button>
+        <button id="confirmClearHistoryBtn" class="btn danger sm" type="button" style="display: none;">确认清空</button>
+        <button id="cancelClearHistoryBtn" class="btn ghost sm" type="button" style="display: none;">取消</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+
+    <!-- VIEW: Stats -->
+    <section id="view-stats" class="view">
+      <div class="card-head">
+        <span class="card-label">累计消耗统计</span>
+        <button id="refreshStatsBtn" class="btn sm" type="button">刷新</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">总调用次数</span>
+          <span class="stat-value" id="statCalls">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">失败次数</span>
+          <span class="stat-value" id="statFailures">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">输入 Tokens</span>
+          <span class="stat-value" id="statInputTokens">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">输出 Tokens</span>
+          <span class="stat-value" id="statOutputTokens">0</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">合计 Tokens</span>
+          <span class="stat-value" id="statTotalTokens">0</span>
+        </div>
+      </div>
+      <div class="stat-note" id="statSince">统计自：—</div>
+      <div class="stat-note">口径：仅统计本插件（MCP / 面板 / CLI）发起的提示词增强调用，不含正常对话消耗。</div>
+    </section>
+
+    <!-- VIEW: Settings -->
+    <section id="view-settings" class="view">
+      <div class="card">
+        <div class="card-head">
+          <span class="card-label">快速预设</span>
+          <span class="meta-inline" id="configPathHint"></span>
+        </div>
+        <div class="preset-row">
+          <button class="preset-chip" data-provider="gemini" type="button">Gemini (OpenAI兼容)</button>
+          <button class="preset-chip" data-provider="deepseek" type="button">DeepSeek</button>
+          <button class="preset-chip" data-provider="openai" type="button">OpenAI</button>
+          <button class="preset-chip" data-provider="anthropic" type="button">Anthropic</button>
+          <button class="preset-chip" data-provider="ollama" type="button">本地 Ollama (免Key)</button>
+        </div>
+
+        <div class="form-grid cols-2">
+          <div class="field">
+            <label for="cfgBackend">接口协议 (backend)</label>
+            <select id="cfgBackend">
+              <option value="openai">OpenAI 兼容 (/chat/completions)</option>
+              <option value="anthropic">Anthropic Messages (/v1/messages)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cfgTarget">默认目标 (target)</label>
+            <select id="cfgTarget">
+              <option value="antigravity">antigravity</option>
+              <option value="generic">generic</option>
+              <option value="dsh">dsh</option>
+              <option value="codex">codex</option>
+              <option value="agent">agent</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="cfgBaseUrl">接口地址 (baseUrl)</label>
+          <input id="cfgBaseUrl" type="text" placeholder="例如 https://api.deepseek.com/v1" />
+        </div>
+
+        <div class="form-grid cols-2">
+          <div class="field">
+            <label for="cfgModel">模型名 (model)</label>
+            <input id="cfgModel" type="text" placeholder="例如 deepseek-chat / gemini-2.5-flash" />
+          </div>
+          <div class="field">
+            <label for="cfgMaxTokens">最大输出 Token (maxTokens)</label>
+            <input id="cfgMaxTokens" type="number" min="128" max="65536" step="128" />
+          </div>
+        </div>
+
+        <div class="form-grid cols-2">
+          <div class="field">
+            <label for="cfgApiKeyEnv">环境变量名 (apiKeyEnv，可选)</label>
+            <input id="cfgApiKeyEnv" type="text" placeholder="例如 GEMINI_API_KEY" />
+            <span class="field-hint">优先于自动探测；本地 Ollama 可留空。</span>
+          </div>
+          <div class="field">
+            <label for="cfgApiKey">API Key（留空保持不变）</label>
+            <input id="cfgApiKey" type="password" placeholder="输入新的 API Key 保存到本机配置文件" autocomplete="off" />
+            <span class="field-hint" id="apiKeyStatusHint">当前未配置 Key</span>
+          </div>
+        </div>
+
+        <div class="btn-row spread" style="margin-top: 4px;">
+          <div class="btn-group">
+            <button id="saveConfigBtn" class="btn primary" type="button">保存配置</button>
+            <button id="clearKeyBtn" class="btn ghost sm" type="button" style="display: none;">清除已存 Key</button>
+          </div>
+          <span class="field-hint">配置仅写入本机 config.json，界面不会回显已保存的 Key。</span>
+        </div>
+      </div>
+
+      <div class="stat-note">
+        <strong>不想配置外部 API Key？</strong><br />
+        1）在「改写」页点 <strong>「复制润色指令」</strong>，粘贴到任何对话框即可让内置模型只润色不执行；<br />
+        2）从侧边面板打开时，可直接点 <strong>「发给对话润色」</strong>；<br />
+        3）或者选择上方 <strong>「本地 Ollama (免Key)」</strong> 使用本机模型。
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- INLINE_SCRIPT -->
+</body>
+</html>

@@ -3,5 +3,6 @@ node_modules/
 *.bak-*
 *.log
 stats.json
+history.json
 .DS_Store
 Thumbs.db

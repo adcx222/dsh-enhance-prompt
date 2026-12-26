@@ -2,6 +2,14 @@
 
 本文件记录 `dsh-enhance-prompt` 的对外变更。版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
 
+## Unreleased
+
+### 新增
+
+- **Antigravity 左侧栏与侧边面板 UI 插件（MCP App）**：新增 `plugin.json`、`mcp_config.json`、`assets/logo.svg`、`skills/enhance-prompt/SKILL.md` 及 `mcp-app/`（单文件 UI `dist/app.html` + stdio MCP App 服务 `dist/server.mjs`），注册 `open_enhance_prompt` 的 `global`（左侧栏）与 `aux_pane`（侧边面板）入口。
+- **交互能力**：支持五种目标风格、`Ctrl+Enter` 一键增强、对比原稿、回填继续改与撤销、免 API Key 复制润色指令、侧边面板直连对话（发送/附加上下文）、本地历史记录（`history.json`）、累计 token 统计及内置模型配置面板（不回显已存 API Key）。
+- **兼容与隔离**：复用 `lib/core.js`，不改动原有 `lib/`、`bin/`、`test/` 与根目录 `package.json`。
+
 ## 0.3.0 — 2026-12-17
 
 ### 新增
