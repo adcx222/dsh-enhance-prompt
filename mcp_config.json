@@ -3,7 +3,7 @@
     "enhance-prompt": {
       "command": "node",
       "args": [
-        "${PLUGIN_ROOT}/mcp-app/dist/server.mjs"
+        "${PLUGIN_ROOT}/bin/mcp.js"
       ],
       "env": {
         "ENHANCE_PROMPT_TARGET": "antigravity"

@@ -152,28 +152,22 @@ codex mcp list
 
 在 Codex 里直接说“把这段提示词增强一下”，或让它调用 `enhance_prompt` 工具（`target` 传 `codex`）。
 
-### 3. 反重力 Antigravity（支持左侧栏 & 侧边面板插件）
+### 3. 反重力 Antigravity（关键词自动润色并继续执行）
 
-#### 方式 A：作为 Antigravity 插件安装（推荐，带左侧栏 UI）
+#### 方式 A：作为 Antigravity 插件安装（推荐，免二级界面）
 
-将本仓库克隆到 `~/.gemini/config/plugins/dsh-enhance-prompt`，并在 `mcp-app/` 安装运行依赖：
+将本仓库克隆到 `~/.gemini/config/plugins/dsh-enhance-prompt`：
 
 ```sh
 git clone https://github.com/adcx222/dsh-enhance-prompt.git ~/.gemini/config/plugins/dsh-enhance-prompt
-cd ~/.gemini/config/plugins/dsh-enhance-prompt/mcp-app
-npm install
 ```
 
-仓库内置 `plugin.json`、`mcp_config.json`、`assets/logo.svg`、`skills/enhance-prompt/SKILL.md` 以及预构建的 `mcp-app/dist/`（如需修改 UI，运行 `npm run build` 重新打包）。
+插件内置 `plugin.json`、`mcp_config.json`、`hooks.json`、`hooks/pre-invocation.js`、`rules/AGENTS.md` 与 `skills/enhance-prompt/SKILL.md`，**无需打开侧边栏或任何二级界面**：
 
-启用后，Antigravity **左侧栏** 与 **右侧边面板 `+` 菜单** 均会出现 **「提示词增强」** 入口（MCP 工具 `open_enhance_prompt`），支持：
-
-- **一键增强**：支持 `Antigravity / 通用 / DSH / Codex / Agent` 五种目标风格、`Ctrl+Enter` 快捷键、示例快填、对比原稿、回填继续改、撤销与复制结果；
-- **侧边面板联动**：在侧边面板中打开时支持「发给对话润色」「附加到输入框上下文」「发送到对话」；
-- **免 API Key 模式**：未配置外部 Key 时，可点「复制润色指令」粘贴到任意对话让内置模型仅润色不执行，或切换为本地 Ollama；
-- **历史记录 / 统计 / 配置**：历史保存在本机 `~/.dsh-enhance-prompt/history.json`（不进 git），统计保存在 `~/.dsh-enhance-prompt/stats.json`，配置页内置 Gemini / DeepSeek / OpenAI / Anthropic / 本地 Ollama 预设且界面不回显已保存的 API Key。
-
-> 首次安装或更新左侧栏入口后，若桌面端图标未立即刷新，重启一次 Antigravity 桌面端即可。
+- **仅在包含关键词时触发**：如「润色提示词」「帮我润色」「润色一下」「优化提示词」「增强提示词」「改写提示词」「enhance prompt」「polish prompt」等；普通对话**不会**触发，明显针对文章/文案/周报/邮件的内容润色也不会误触发。
+- **润色后自动继续执行**：`PreInvocation` Hook 会在本轮首次模型调用（`invocationNum === 0`）自动调用 `enhance_prompt`（`target: "antigravity"`）润色，并将结果注入当前对话，模型随后直接按润色后的提示词继续干活。
+- **免 API Key 同样可用**：若未配置外部模型 Key，会自动回退为 Antigravity 内置模型先按 `dsh-enhance-prompt` 规则润色再继续执行。
+- **只润色不执行**：如果消息里明确写了「只润色不执行」「不要执行」等，则只输出润色后的提示词，不执行原任务。
 
 #### 方式 B：仅配置无界面 MCP 服务
 

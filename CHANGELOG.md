@@ -4,11 +4,13 @@
 
 ## Unreleased
 
-### 新增
+### 变更
 
-- **Antigravity 左侧栏与侧边面板 UI 插件（MCP App）**：新增 `plugin.json`、`mcp_config.json`、`assets/logo.svg`、`skills/enhance-prompt/SKILL.md` 及 `mcp-app/`（单文件 UI `dist/app.html` + stdio MCP App 服务 `dist/server.mjs`），注册 `open_enhance_prompt` 的 `global`（左侧栏）与 `aux_pane`（侧边面板）入口。
-- **交互能力**：支持五种目标风格、`Ctrl+Enter` 一键增强、对比原稿、回填继续改与撤销、免 API Key 复制润色指令、侧边面板直连对话（发送/附加上下文）、本地历史记录（`history.json`）、累计 token 统计及内置模型配置面板（不回显已存 API Key）。
-- **兼容与隔离**：复用 `lib/core.js`，不改动原有 `lib/`、`bin/`、`test/` 与根目录 `package.json`。
+- **Antigravity 插件改为关键词自动润色并继续执行（移除侧边栏 UI）**：
+  - 新增 `hooks.json` + `hooks/pre-invocation.js`（`PreInvocation` Hook）与 `rules/AGENTS.md`，更新 `skills/enhance-prompt/SKILL.md`。
+  - **仅当**用户提示词包含「润色提示词 / 帮我润色 / 优化提示词 / 增强提示词 / enhance prompt」等关键词且为本轮首次调用（`invocationNum === 0`）时触发：已配 API Key 则自动调用 `enhanceWithFetch` 注入润色结果，未配 Key 则回退由内置模型先润色，随后**直接按润色后的提示词继续执行任务**（明确说「只润色不执行」时仅输出改写结果）。
+  - 普通对话与明显针对文章/文案/周报/邮件的内容润色不会触发。
+  - 移除侧边栏 / 侧边面板 MCP App UI（`mcp-app/` 与 `assets/logo.svg`），`mcp_config.json` 切回零依赖的 `${PLUGIN_ROOT}/bin/mcp.js`。
 
 ## 0.3.0 — 2026-12-17
 

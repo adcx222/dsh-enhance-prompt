@@ -2,8 +2,7 @@
   "name": "dsh-enhance-prompt",
   "displayName": "提示词增强",
   "version": "0.3.0",
-  "description": "在 Antigravity 左侧栏与侧边面板一键优化提示词，支持模型直连增强、免 Key 复制润色指令、历史记录、配置管理与 token 统计。",
-  "logo": "assets/logo.svg",
+  "description": "当提示词包含“润色 / 优化提示词 / 增强提示词”等关键词时自动调用 enhance_prompt 润色，并按润色后的提示词继续执行任务；其他时候不触发。",
   "author": "adcx222",
   "homepage": "https://github.com/adcx222/dsh-enhance-prompt#readme",
   "repository": {
@@ -11,8 +10,8 @@
     "url": "https://github.com/adcx222/dsh-enhance-prompt.git"
   },
   "suggestedPrompts": [
-    "打开提示词增强面板",
-    "把这段草稿增强为 Antigravity 提示词：帮我写个脚本批量重命名文件",
+    "帮我润色提示词：写个脚本批量重命名文件",
+    "润色一下再执行：帮我整理项目里的配置文件并补说明",
     "查看 enhance_prompt_stats 的累计调用与 token 统计"
   ]
 }

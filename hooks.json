@@ -1,0 +1,11 @@
+{
+  "enhance-prompt-auto": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "node hooks/pre-invocation.js",
+        "timeout": 25
+      }
+    ]
+  }
+}
