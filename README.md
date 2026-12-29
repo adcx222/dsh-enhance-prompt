@@ -1,5 +1,7 @@
 # dsh-enhance-prompt
 
+中文 | [English](README.en.md)
+
 [![npm](https://img.shields.io/npm/v/@geed239%2Fdsh-enhance-prompt)](https://www.npmjs.com/package/@geed239/dsh-enhance-prompt)
 [![license](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
 [![dsh](https://img.shields.io/badge/dsh-0.2.0--rc.2%20–%200.4.0-2ea44f)](https://github.com/deepseek-ai)
@@ -14,7 +16,7 @@
 
 | 用法 | 入口 | 是否改变默认行为 |
 |---|---|---|
-| DSH 输入框一键增强 | 网页版 ✨ 按钮 / DSH Go 原生胶囊 | 否，保持 v0.2.0 的默认提示词与模型选择 |
+| DSH 输入框一键增强 | 网页版 ✨ 按钮 | 否，保持 v0.2.0 的默认提示词与模型选择 |
 | Codex / Antigravity / 其他 MCP Agent | `bin/mcp.js` 提供的 `enhance_prompt` 工具 | 否，按需配置 MCP 服务器 |
 | 终端 / 不支持 MCP 的 Agent | `bin/enhance-prompt.js` 命令行 | 否，按需调用 |
 
@@ -57,7 +59,6 @@
 - **不覆盖新输入**：请求期间草稿有改动时只复制结果，不覆盖你刚输入的内容或文件引用
 - **消耗可见**：右键按钮看累计输入/输出 token、调用次数、失败次数
 - **模型可配**：默认跟随当前会话的模型选择，也可以在配置里写死
-- **DSH Go 原生界面也有入口**：带 `dshGo` 清单，在装了 dsh-go 桥接的主机上，App 原生聊天界面输入框上方的胶囊行会多一个「增强提示词」；点一下读当前草稿 → 增强 → 插回输入框（不发送）。网页版与原生界面两套入口互不影响
 - **跨 Agent 复用**：同一个包额外导出 MCP stdio 服务与 CLI，Codex、反重力 Antigravity、Claude Code、Cursor、Gemini CLI 等可以直接调用 `enhance_prompt`，不需要把 DSH 的 UI 移植过去
 
 ## 安装
@@ -100,7 +101,7 @@ DSH 之外的 Agent 不会加载 DSH 插件界面。本插件把同一套改写�
 | MCP stdio 服务 `bin/mcp.js` | Codex、Antigravity、Claude Code、Cursor、Gemini CLI 等支持 MCP 的 Agent | 提供 `enhance_prompt` 与 `enhance_prompt_stats` 工具，由 Agent 自己调用 |
 | CLI `bin/enhance-prompt.js` | 任意能执行命令的 Agent / 终端 | 默认只输出改写后的文本，可加 `--json` |
 
-DSH 输入框的 ✨ 按钮、`POST /enhance-prompt` 与 DSH Go 胶囊保持原有行为，不受影响。MCP/CLI 不读取 DSH 当前会话的模型选择，需要单独配置一个模型接口（见下）。
+DSH 输入框的 ✨ 按钮与 `POST /enhance-prompt` 保持原有行为，不受影响。MCP/CLI 不读取 DSH 当前会话的模型选择，需要单独配置一个模型接口（见下）。
 
 ### 1. 准备模型接口
 
@@ -321,11 +322,7 @@ DSH 宿主端、MCP 与 CLI 共用 `lib/core.js` 里的提示词模板、输入�
 ## 已知限制
 
 - **槽位优先，DOM 兜底**：正常情况按钮由宿主槽位渲染（`conversation.input.right`），位置随宿主布局走；只有老宿主没有 `slots` 服务时才退回 DOM 插入（依赖 composer 结构定位：编辑器 + 发送按钮 + file input），那时上游改版可能让选择器失配，按钮不出现（不会报错）。
-- **移动端布局**：窄屏（≤560px 容器）时宿主把整行工具栏折行，按钮随行移动，不会与模型管理、麦克风或发送按钮重叠；已用无头 Chrome 在 390×844 / 360×844 / 320×844（DSH Go 网页模式常见宽度）实测，命中测试 `elementFromPoint` 均命中按钮自身。
-- **DSH Go 原生界面**：插件的 `dshGo` 清单声明了一个 `composer.actions` 胶囊（id `enhance`，`wants: ["draft"]`），宿主端用 `ctx.inject(['dshGo'])` 注册处理。三条边界要知道：
-  - 只有**装了 dsh-go 桥接**的主机才有原生插槽。手机本机引擎自带桥接；SSH 主机目前装不了（dsh-go 官方文档写明「第二期」）；经 DSH Remote 中转不显示。
-  - 原生协议没有「整体替换输入框」的效果，只有 `insert`（插到光标处，最多 2000 字）。所以原生胶囊是**插入**增强结果，原草稿要你自己删；想要替换语义就用网页版的 ✨。
-  - 关掉这个胶囊：插件配置里 `nativeCapsule: false`（只影响原生界面，网页版不受影响）。
+- **移动端布局**：窄屏（≤560px 容器）时宿主把整行工具栏折行，按钮随行移动，不会与模型管理、麦克风或发送按钮重叠；已用无头 Chrome 在 390×844 / 360×844 / 320×844（常见手机网页宽度）实测，命中测试 `elementFromPoint` 均命中按钮自身。
 - **写回优先走官方 InputActions**：`inputActions.setDraft` 是 Lexical 的整段替换入口；拿不到该服务时才退回 `execCommand('selectAll')`，不再直接写 `textContent`，避免编辑器状态与 DOM 脱节导致输入框/文件引用异常。
 - **增强期间不覆盖新输入**：请求进行中如果你继续打字或加文件，结果只复制到剪贴板，不覆盖当前草稿。
 - **统计是本地文件**：DSH 入口的 `stats.json` 写在插件目录下；MCP/CLI 默认写 `~/.dsh-enhance-prompt/stats.json`，可用 `ENHANCE_PROMPT_STATS_FILE` 修改。两边分开计，都不参与云端计量。
