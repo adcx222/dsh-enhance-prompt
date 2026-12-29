@@ -59,12 +59,12 @@
     "url": "https://github.com/adcx222/dsh-enhance-prompt/issues"
   },
   "engines": {
-    "dsh": ">=0.2.0-rc.2 <0.4.0",
+    "dsh": ">=0.2.0-rc.2 <0.4.0 || >=0.3.0-0 <0.4.0 || >=0.4.0-rc.1 <0.5.0-0",
     "node": ">=18"
   },
   "dsh": {
     "engines": {
-      "dsh": ">=0.2.0-rc.2 <0.4.0"
+      "dsh": ">=0.2.0-rc.2 <0.4.0 || >=0.3.0-0 <0.4.0 || >=0.4.0-rc.1 <0.5.0-0"
     },
     "bundle": {
       "patch": "./cordis.patch.yml"
@@ -102,7 +102,7 @@
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": ">=4.0.1 <5",
-    "@deepseek-ai/dsh-llm": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-llm": ">=0.2.0-rc.2 <0.4.0 || >=0.3.0-0 <0.4.0 || >=0.4.0-rc.1 <0.5.0-0",
     "@deepseek-ai/schemastery": "^3.18.1"
   }
 }

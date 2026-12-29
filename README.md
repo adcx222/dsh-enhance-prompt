@@ -4,13 +4,13 @@
 
 [![npm](https://img.shields.io/npm/v/@geed239%2Fdsh-enhance-prompt)](https://www.npmjs.com/package/@geed239/dsh-enhance-prompt)
 [![license](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
-[![dsh](https://img.shields.io/badge/dsh-0.2.0--rc.2%20–%200.4.0-2ea44f)](https://github.com/deepseek-ai)
+[![dsh](https://img.shields.io/badge/dsh-0.2.0--rc.2%20–%200.4.0--rc.1-2ea44f)](https://github.com/deepseek-ai)
 
 给 [DSH（DeepSeek Harness）](https://github.com/deepseek-ai) 输入框加一个 ✨ 按钮：把随手写的草稿，一键改写成结构清晰、约束明确的提示词。同一套改写能力也通过 MCP 与 CLI 提供给 Codex、反重力 Antigravity 及其他 Agent。
 
 > DSH Desktop / dsh web 的插件，`dsh.bundle` 形态，可直接用 `dsh plugin add` 或插件市场安装。
 >
-> 兼容 DSH `>=0.2.0-rc.2 <0.4.0`（已在 0.3.0-rc.3 实测加载）。
+> 兼容 DSH `0.2.0-rc.2` 及以上、`0.5.0` 以下版本，**支持当前 DSH 最新版本 `0.4.0-rc.1`**（已在 0.4.0-rc.1 实测加载，0.3.x 同样兼容）。
 
 ## 三种用法
 

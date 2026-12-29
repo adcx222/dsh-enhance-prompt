@@ -4,13 +4,13 @@ English | [中文](README.md)
 
 [![npm](https://img.shields.io/npm/v/@geed239%2Fdsh-enhance-prompt)](https://www.npmjs.com/package/@geed239/dsh-enhance-prompt)
 [![license](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
-[![dsh](https://img.shields.io/badge/dsh-0.2.0--rc.2%20–%200.4.0-2ea44f)](https://github.com/deepseek-ai)
+[![dsh](https://img.shields.io/badge/dsh-0.2.0--rc.2%20–%200.4.0--rc.1-2ea44f)](https://github.com/deepseek-ai)
 
 Adds a ✨ button to the [DSH (DeepSeek Harness)](https://github.com/deepseek-ai) input box: turn a rough draft into a clear, well-constrained prompt with one click. The same rewriting capability is also exposed to Codex, Antigravity, and other agents through MCP and CLI.
 
 > A plugin for DSH Desktop / dsh web in `dsh.bundle` form; install it with `dsh plugin add` or from the plugin marketplace.
 >
-> Compatible with DSH `>=0.2.0-rc.2 <0.4.0` (tested on 0.3.0-rc.3).
+> Compatible with DSH `0.2.0-rc.2` and above, below `0.5.0` — **supports the current latest DSH release `0.4.0-rc.1`** (tested on 0.4.0-rc.1; 0.3.x remains supported).
 
 ## Three ways to use it
 
