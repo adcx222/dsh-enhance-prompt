@@ -1,6 +1,6 @@
 {
   "name": "@geed239/dsh-enhance-prompt",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "提示词增强：DSH 输入框一键改写，并通过 MCP/CLI 兼容 Codex、Antigravity 及其他 Agent",
   "type": "module",
   "main": "lib/index.js",

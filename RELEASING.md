@@ -6,7 +6,7 @@
 
 | 项 | 值 |
 |---|---|
-| npm 包名 | `@adcx222/dsh-enhance-prompt`（作用域包，`publishConfig.access = public`） |
+| npm 包名 | `@geed239/dsh-enhance-prompt`（作用域包，`publishConfig.access = public`） |
 | GitHub 仓库 | `adcx222/dsh-enhance-prompt`（仓库名不带作用域） |
 | 市场收录 | `awesome-dsh-plugin/awesome-dsh-plugin` 仓库开 PR |
 
@@ -45,7 +45,7 @@ gh release create v$(node -p "require('./package.json').version") --generate-not
 ```yaml
 name: dsh-enhance-prompt
 repository: https://github.com/adcx222/dsh-enhance-prompt
-npm: "@adcx222/dsh-enhance-prompt"
+npm: "@geed239/dsh-enhance-prompt"
 description_zh: 输入框一键把草稿改写成结构清晰、约束明确的提示词
 description_en: One click in the composer rewrites a rough draft into a structured, constraint-explicit prompt.
 tags: [prompt, prompt-engineering, composer, llm]
@@ -61,7 +61,7 @@ PR 正文（中英双语）：
 ```markdown
 ## 这是什么
 
-`@adcx222/dsh-enhance-prompt` —— 在 composer 工具栏加一个 ✨ 按钮，把当前草稿交给 LLM 做**一次单轮改写**，写回输入框。
+`@geed239/dsh-enhance-prompt` —— 在 composer 工具栏加一个 ✨ 按钮，把当前草稿交给 LLM 做**一次单轮改写**，写回输入框。
 
 **What it is** — a composer toolbar button that rewrites the current draft into a clearer, more specific prompt with one single-turn LLM call, then writes it back for you to review before sending.
 
@@ -75,7 +75,7 @@ PR 正文（中英双语）：
 
 ## 兼容与隐私
 
-- `engines.dsh: >=0.2.0-rc.2 <0.3.0`（`engines` 与 `dsh.engines` 两处都声明）
+- `engines.dsh: >=0.2.0-rc.2 <0.4.0 || >=0.3.0-0 <0.4.0 || >=0.4.0-rc.1 <0.5.0-0`（`engines` 与 `dsh.engines` 两处都声明，支持当前最新 `0.4.0-rc.1`）
 - 草稿只随这一次改写请求发往用户自己选择的模型，插件不上传、不落盘草稿
 
 ## 检查清单

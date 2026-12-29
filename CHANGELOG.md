@@ -12,6 +12,12 @@
   - 普通对话与明显针对文章/文案/周报/邮件的内容润色不会触发。
   - 移除侧边栏 / 侧边面板 MCP App UI（`mcp-app/` 与 `assets/logo.svg`），`mcp_config.json` 切回零依赖的 `${PLUGIN_ROOT}/bin/mcp.js`。
 
+- **文档**：
+  - 新增英文 README `README.en.md`，中英文 README 互加语言切换入口。
+  - 删除 README 中所有 DSH Go 相关内容（不再支持 DSH Go 原生界面）。
+  - 兼容性声明更新：支持当前 DSH 最新版本 `0.4.0-rc.1`（已实测加载），`engines.dsh`、`dsh.engines.dsh` 与 `@deepseek-ai/dsh-llm` peer 范围放宽为 `>=0.2.0-rc.2 <0.4.0 || >=0.3.0-0 <0.4.0 || >=0.4.0-rc.1 <0.5.0-0`。
+- **首次发布到 npm**：`@geed239/dsh-enhance-prompt@0.3.1` 首次发布到 npm（此前只能从 GitHub 源安装）。
+
 ## 0.3.0 — 2026-12-17
 
 ### 新增
